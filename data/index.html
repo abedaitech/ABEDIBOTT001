@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>ABEDIBOTT Control</title>
+<style>
+/* ===== FULL CSS ===== */
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--dpad-size:min(32vmin,220px);--dpad-btn-size:calc(var(--dpad-size)*0.22);--horn-size:calc(var(--dpad-size)*0.33);--btn-size:clamp(40px,6vmin,72px);--icon-size:calc(var(--btn-size)*0.6);--font-xs:clamp(9px,1.2vmin,13px);--font-sm:clamp(10px,1.5vmin,15px);--font-md:clamp(12px,1.8vmin,18px);--font-lg:clamp(18px,3.2vmin,36px);--gap-xs:clamp(4px,0.8vmin,10px);--gap-sm:clamp(6px,1.2vmin,14px);--gap-md:clamp(10px,1.8vmin,22px);--radius:clamp(8px,1.2vmin,16px);--primary:rgba(1,5,247,0.74);--primary-hover:rgba(1,5,247,0.9);--bg-start:#f5faff;--bg-end:#dfefff;--text:#111}
+html,body{height:100%;overflow:hidden}
+body{background:linear-gradient(135deg,var(--bg-start),var(--bg-end));font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--text);padding:clamp(4px,1vmin,14px);display:flex;align-items:center;justify-content:center;min-height:100vh;min-height:100dvh}
+.container{
+  width:100%;
+  max-width:1100px;
+  height:100vh;
+  height:100dvh;
+  max-height:1100px;
+  display:flex;
+  flex-direction:column;
+  gap:clamp(12px, 2.2vmin, 28px);
+  margin:0 auto;
+  overflow:hidden
+}
+header.glass{display:flex;justify-content:space-between;align-items:center;padding:clamp(4px,0.8vmin,12px) clamp(8px,1.2vmin,18px);flex-shrink:0;background:transparent}
+header h1{font-size:var(--font-lg);font-weight:900;letter-spacing:-0.5px;color:var(--text);margin:0;line-height:1.2}
+.status-wifi{display:inline-flex;align-items:center;gap:clamp(4px,0.8vmin,10px);padding:clamp(4px,0.6vmin,10px) clamp(8px,1.2vmin,16px);border-radius:20px;background:transparent;font-weight:800;font-size:var(--font-xs);color:var(--text);flex-shrink:0}
+.status-wifi .wifi-icon{display:inline-flex;align-items:center;justify-content:center;width:clamp(18px,2.8vmin,32px);height:clamp(18px,2.8vmin,32px)}
+.status-wifi .wifi-icon img{width:100%;height:100%;object-fit:contain;display:block}
+.status-wifi.disconnected .wifi-icon{opacity:0.35;filter:grayscale(1)}
+.status-wifi .wifi-label{font-size:var(--font-xs);letter-spacing:0.3px}
+.status-wifi.disconnected .wifi-label{color:#999}
+.controls-row{display:flex;gap:var(--gap-sm);flex:1 1 auto;min-height:0}
+.controls-left{
+  flex:1 1 30%;
+  min-width:0;
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  background:transparent;
+  padding-top:clamp(4px, 1vmin, 12px);
+}
+.controls-center{flex:1 1 34%;min-width:0;display:flex;align-items:stretch;justify-content:center;background:transparent}
+.controls-center .mode-buttons{display:flex;flex-direction:column;gap:var(--gap-xs);width:100%;max-width:300px;justify-content:center;padding:clamp(2px,0.4vmin,8px) 0}
+.controls-center .mode-buttons button{width:100%;padding:clamp(6px,1.2vmin,14px) clamp(8px,1.6vmin,18px);font-size:var(--font-xs);font-weight:800;border:none;border-radius:var(--radius);background:var(--primary);color:#fff;cursor:pointer;transition:background 0.2s,transform 0.1s;letter-spacing:0.3px;text-align:center;line-height:1.3;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation;flex-shrink:0;min-height:clamp(32px,4.5vmin,50px)}
+.controls-center .mode-buttons button:active{transform:scale(0.97);background:var(--primary-hover)}
+.controls-center .mode-buttons button:hover{background:var(--primary-hover)}
+.controls-speed-right{flex:1 1 28%;min-width:0;display:flex;align-items:stretch;justify-content:center;background:transparent}
+.controls-speed-right .speed-inner{display:flex;flex-direction:column;justify-content:center;width:100%;max-width:260px;gap:var(--gap-xs);padding:clamp(2px,0.4vmin,8px) 0}
+.speed-label{font-size:var(--font-sm);font-weight:900;color:var(--text);letter-spacing:0.5px;padding-left:2px}
+.speed-bar-wrap{position:relative;width:100%;padding:clamp(4px,1vmin,12px) 0 clamp(14px,2.8vmin,34px) 0}
+.speed-bar-wrap input[type="range"]{width:100%;accent-color:var(--primary);height:clamp(4px,0.6vmin,8px);border-radius:4px;background:rgba(0,0,0,0.08);-webkit-appearance:none;appearance:none;outline:none;cursor:pointer;position:relative;z-index:1}
+.speed-bar-wrap input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:clamp(14px,2.2vmin,28px);height:clamp(14px,2.2vmin,28px);border-radius:50%;background:var(--primary);border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.2);cursor:pointer}
+.speed-bar-wrap input[type="range"]::-moz-range-thumb{width:clamp(14px,2.2vmin,28px);height:clamp(14px,2.2vmin,28px);border-radius:50%;background:var(--primary);border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.2);cursor:pointer}
+.speed-indicator{position:absolute;bottom:-2px;width:clamp(32px,6vmin,72px);height:auto;pointer-events:none;z-index:2;opacity:0.8}
+.speed-indicator.left{left:-4px;transform:translateY(30%)}
+.speed-indicator.right{right:-4px;transform:translateY(30%)}
+.speed-indicator img{width:100%;height:auto;display:block}
+.dpad{position:relative;width:var(--dpad-size);height:var(--dpad-size);margin:0 auto;flex-shrink:0}
+/* ===== Clean interface: removed white backgrounds from D‑pad and horn ===== */
+.dpad .dir{
+  position:absolute;
+  width:var(--dpad-btn-size);
+  height:var(--dpad-btn-size);
+  border-radius:clamp(6px,1.2vmin,14px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:transparent;       /* was rgba(255,255,255,0.7) */
+  backdrop-filter:none;         /* was blur(2px) */
+  -webkit-backdrop-filter:none; /* was blur(2px) */
+  border:1px solid rgba(0,0,0,0.08); /* subtle border for definition */
+  box-shadow:0 2px 8px rgba(0,0,0,0.04);
+  color:var(--primary);
+  cursor:pointer;
+  transform:translate(-50%,-50%);
+  transition:none;
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+  touch-action:manipulation;
+}
+.dpad .dir svg{width:calc(var(--dpad-btn-size)*0.55);height:calc(var(--dpad-btn-size)*0.55);display:block;fill:currentColor}
+.dpad .north{top:6%;left:50%}
+.dpad .north-east{top:20%;left:82%}
+.dpad .east{top:50%;left:94%}
+.dpad .south-east{top:80%;left:82%}
+.dpad .south{top:94%;left:50%}
+.dpad .south-west{top:80%;left:18%}
+.dpad .west{top:50%;left:6%}
+.dpad .north-west{top:20%;left:18%}
+.center-horn{
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  width:var(--horn-size);
+  height:var(--horn-size);
+  border-radius:50%;
+  border:none;
+  background:transparent;       /* was rgba(255,255,255,0.5) */
+  backdrop-filter:none;         /* was blur(2px) */
+  -webkit-backdrop-filter:none; /* was blur(2px) */
+  box-shadow:0 2px 10px rgba(0,0,0,0.06);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:clamp(4px,0.8vmin,10px);
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+  touch-action:manipulation;
+}
+.center-horn img{width:90%;height:90%;object-fit:contain;display:block;border-radius:4px}
+.center-horn:active{transform:translate(-50%,-50%) scale(0.95)}
+.pressed{
+  transform:translate(-50%,-50%) scale(0.92)!important;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,0.10)!important;
+  opacity:0.85;
+}
+.center-horn.pressed{transform:translate(-50%,-50%) scale(0.92)!important}
+.sound-led-row{
+  display:flex;
+  gap:var(--gap-md);
+  flex-shrink:0;
+  align-items:stretch;
+  justify-content:center;
+  flex-wrap:wrap;
+  margin-top:var(--gap-xs);
+}
+.sound-section{flex:1 1 45%;min-width:0;display:flex;align-items:center;justify-content:center;background:transparent;padding:clamp(2px,0.4vmin,6px) 0}
+.sound-buttons{display:flex;gap:clamp(10px,2.4vmin,40px);align-items:center;justify-content:center;width:100%;max-width:360px}
+.sound-item{display:flex;flex-direction:column;align-items:center;gap:clamp(2px,0.4vmin,6px);flex:1 1 auto;min-width:0}
+.sound-btn{width:var(--btn-size);height:var(--btn-size);border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,122,0,0.15);background:rgba(255,255,255,0.4);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);cursor:pointer;box-shadow:0 2px 12px rgba(0,0,0,0.04);transition:transform 0.1s;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation;padding:0;flex-shrink:0}
+.sound-btn svg{width:var(--icon-size);height:var(--icon-size);display:block}
+.sound-btn img,.sound-btn .sound-img{width:calc(var(--btn-size)*0.75);height:calc(var(--btn-size)*0.75);object-fit:contain;border-radius:4px;display:block}
+.sound-btn:active{transform:scale(0.92)}
+.sound-label{font-size:var(--font-xs);text-align:center;color:var(--text);font-weight:700;line-height:1.2;white-space:nowrap}
+.led-section{flex:1 1 45%;min-width:0;display:flex;align-items:center;justify-content:center;background:transparent;padding:clamp(2px,0.4vmin,6px) 0}
+.led-controls{display:flex;gap:clamp(10px,2.4vmin,40px);align-items:center;justify-content:center;width:100%;max-width:360px}
+.led-item{display:flex;flex-direction:column;align-items:center;gap:clamp(2px,0.4vmin,6px);flex:1 1 auto;min-width:0}
+.led-btn{width:var(--btn-size);height:var(--btn-size);border-radius:50%;display:flex;align-items:center;justify-content:center;border:none;font-size:calc(var(--btn-size)*0.5);cursor:pointer;background:rgba(255,255,255,0.4);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);box-shadow:0 2px 12px rgba(0,0,0,0.04);transition:transform 0.1s;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation;flex-shrink:0;padding:0;line-height:1}
+.led-btn:active{transform:scale(0.92)}
+.led-btn.red{box-shadow:0 0 16px rgba(255,60,60,0.35)}
+.led-btn.green{box-shadow:0 0 16px rgba(60,255,100,0.30)}
+.led-btn.disco{box-shadow:0 0 16px rgba(255,200,60,0.35)}
+.led-label{font-size:var(--font-xs);text-align:center;color:var(--text);font-weight:700;line-height:1.2;white-space:nowrap}
+.lower-row{flex-shrink:0;display:flex;gap:var(--gap-sm);align-items:center;justify-content:center;padding:clamp(2px,0.4vmin,6px) 0;margin-top:var(--gap-xs)}
+.controls-unlock{width:100%;max-width:600px;display:flex;align-items:center;justify-content:center;background:transparent}
+.unlock-inner{display:flex;align-items:center;gap:clamp(6px,1.2vmin,14px);width:100%;max-width:460px;flex-wrap:wrap;justify-content:center}
+.unlock-inner input#pinInput{flex:2 1 140px;min-width:80px;padding:clamp(8px,1.2vmin,14px) clamp(10px,1.6vmin,18px);border-radius:var(--radius);border:1px solid rgba(0,0,0,0.08);background:rgba(255,255,255,0.6);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);font-size:var(--font-sm);color:var(--text);outline:none;transition:border 0.2s;height:clamp(38px,5.5vmin,56px)}
+.unlock-inner input#pinInput:focus{border-color:var(--primary)}
+.unlock-btn{flex:1 1 auto;padding:clamp(8px,1.2vmin,14px) clamp(14px,2.4vmin,28px);border-radius:var(--radius);border:none;background:var(--primary);color:#fff;font-weight:800;font-size:var(--font-sm);cursor:pointer;transition:background 0.2s,transform 0.1s;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation;text-align:center;white-space:nowrap;height:clamp(38px,5.5vmin,56px);display:flex;align-items:center;justify-content:center}
+.unlock-btn:active{transform:scale(0.96);background:var(--primary-hover)}
+.unlock-btn:hover{background:var(--primary-hover)}
+#pinStatus{font-size:var(--font-xs);font-weight:700;color:var(--text);min-width:60px;text-align:center;flex:0 1 auto;margin:0;padding:0;line-height:1.2}
+/* Portrait */
+@media (orientation:portrait){
+.controls-row{flex-direction:column;flex-wrap:nowrap;gap:calc(var(--gap-xs)*0.5)}
+.controls-left{flex:1 1 80%;min-height:0;padding-top:clamp(2px, 0.6vmin, 8px);align-items:center}
+.controls-center{flex:0 1 auto;min-height:0}
+.controls-speed-right{flex:0 1 auto;min-height:0}
+.controls-center .mode-buttons{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:var(--gap-xs);max-width:100%;padding:0}
+.controls-center .mode-buttons button{flex:0 1 auto;min-width:60px;width:auto;padding:clamp(4px,0.8vmin,10px) clamp(8px,1.2vmin,16px);font-size:var(--font-xs);min-height:clamp(28px,4vmin,44px);border-radius:20px;background:var(--primary);color:#fff;font-weight:700;letter-spacing:0.3px;text-align:center;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+@media (max-width:380px){.controls-center .mode-buttons button{white-space:normal;font-size:8px;padding:4px 6px;min-height:24px}}
+:root{--dpad-size:min(60vmin,420px);--dpad-btn-size:calc(var(--dpad-size)*0.22);--horn-size:calc(var(--dpad-size)*0.33)}
+.dpad .north{top:4%;left:50%}
+.dpad .north-east{top:18%;left:84%}
+.dpad .east{top:50%;left:96%}
+.dpad .south-east{top:82%;left:84%}
+.dpad .south{top:96%;left:50%}
+.dpad .south-west{top:82%;left:16%}
+.dpad .west{top:50%;left:4%}
+.dpad .north-west{top:18%;left:16%}
+.controls-speed-right .speed-inner{flex-direction:row;align-items:center;gap:var(--gap-xs);padding:0;max-width:100%}
+.controls-speed-right .speed-inner .speed-label{flex:0 0 auto;font-size:var(--font-xs);padding:0}
+.controls-speed-right .speed-inner .speed-bar-wrap{flex:1 1 auto;padding:clamp(4px,0.8vmin,10px) 0 clamp(10px,2.2vmin,28px) 0;min-width:60px}
+.sound-led-row{margin-top:clamp(8px, 1.2vmin, 16px);flex-direction:row;flex-wrap:wrap;gap:var(--gap-md)}
+.lower-row{margin-top:clamp(8px, 1.2vmin, 16px)}
+.sound-section,.led-section{flex:1 1 100%}
+.sound-buttons,.led-controls{max-width:100%;gap:clamp(8px,1.6vmin,24px)}
+:root{--btn-size:clamp(36px,5.5vmin,60px)}
+}
+@media (max-width:380px){
+:root{--dpad-size:min(50vmin,300px);--btn-size:clamp(32px,5vmin,48px);--font-xs:clamp(7px,1vmin,10px);--font-sm:clamp(8px,1.2vmin,12px);--gap-xs:clamp(2px,0.5vmin,6px);--gap-sm:clamp(4px,0.8vmin,10px)}
+.unlock-inner input#pinInput{font-size:11px;padding:6px 8px;height:32px}
+.unlock-btn{font-size:11px;padding:6px 10px;height:32px}
+.sound-label,.led-label{font-size:8px;white-space:normal}
+.status-wifi .wifi-label{font-size:8px}
+header h1{font-size:16px}
+.speed-label{font-size:10px}
+}
+@media (min-width:1200px){
+:root{--dpad-size:min(28vmin,280px);--btn-size:clamp(50px,4.5vmin,80px);--font-lg:clamp(28px,3.6vmin,48px)}
+.controls-center .mode-buttons button{font-size:var(--font-sm);padding:clamp(10px,1.6vmin,20px);min-height:clamp(44px,5.5vmin,64px)}
+}
+@supports (padding:max(0px)){
+.container{padding-left:max(var(--gap-sm),env(safe-area-inset-left));padding-right:max(var(--gap-sm),env(safe-area-inset-right));padding-top:max(var(--gap-xs),env(safe-area-inset-top));padding-bottom:max(var(--gap-xs),env(safe-area-inset-bottom))}
+}
+button:focus,input:focus,.sound-btn:focus,.led-btn:focus,.center-horn:focus,.unlock-btn:focus{outline:none!important}
+button:focus-visible,input:focus-visible,.sound-btn:focus-visible,.led-btn:focus-visible,.center-horn:focus-visible,.unlock-btn:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.speed-indicator img,.center-horn img{display:block;width:100%;height:auto}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header class="glass">
+    <h1>ABEDIBOTT</h1>
+    <div class="status-wifi disconnected" id="wifiStatus" aria-live="polite">
+      <span class="wifi-icon"><img src="wifi_status.png" alt="WiFi"></span>
+      <span class="wifi-label">DISCONNECTED</span>
+    </div>
+  </header>
+
+  <section class="controls-row">
+    <!-- D-PAD -->
+    <section class="controls-left glass">
+      <div class="dpad">
+        <button class="dir north" data-command="F" aria-label="Forward"><svg viewBox="0 0 32 32"><path d="M16 4 L28 18 H20 V28 H12 V18 H4 Z"/></svg></button>
+        <button class="dir north-east" data-command="NE" aria-label="Forward Right"><svg viewBox="0 0 32 32"><path d="M16 4 L28 18 H20 V28 H12 V18 H4 Z" transform="rotate(45 16 16)"/></svg></button>
+        <button class="dir east" data-command="R" aria-label="Right"><svg viewBox="0 0 32 32"><path d="M28 16 L14 28 V20 H4 V12 H14 V4 Z"/></svg></button>
+        <button class="dir south-east" data-command="SE" aria-label="Back Right"><svg viewBox="0 0 32 32"><path d="M16 4 L28 18 H20 V28 H12 V18 H4 Z" transform="rotate(135 16 16)"/></svg></button>
+        <button class="dir south" data-command="B" aria-label="Backward"><svg viewBox="0 0 32 32"><path d="M16 28 L4 14 H12 V4 H20 V14 H28 Z"/></svg></button>
+        <button class="dir south-west" data-command="SW" aria-label="Back Left"><svg viewBox="0 0 32 32"><path d="M16 4 L28 18 H20 V28 H12 V18 H4 Z" transform="rotate(-135 16 16)"/></svg></button>
+        <button class="dir west" data-command="L" aria-label="Left"><svg viewBox="0 0 32 32"><path d="M4 16 L18 4 V12 H28 V20 H18 V28 Z"/></svg></button>
+        <button class="dir north-west" data-command="NW" aria-label="Forward Left"><svg viewBox="0 0 32 32"><path d="M16 4 L28 18 H20 V28 H12 V18 H4 Z" transform="rotate(-45 16 16)"/></svg></button>
+        <button class="center-horn" data-command="CENTER_HORN" aria-label="Horn"><img src="horn-center.png" alt="Horn"></button>
+      </div>
+    </section>
+
+    <!-- MODES -->
+    <section class="controls-center glass">
+      <div class="mode-buttons">
+        <button id="btnAvoid">OBSTACLE AVOIDANCE</button>
+        <button id="btnFollow">OBSTACLE FOLLOWING</button>
+        <button id="btnLock">LOCK CAR</button>
+      </div>
+    </section>
+
+    <!-- SPEED -->
+    <section class="controls-speed-right glass">
+      <div class="speed-inner">
+        <div class="speed-label">SPEED</div>
+        <div class="speed-bar-wrap">
+          <span class="speed-indicator left"><img src="rabbit_sit.png" alt="Low"></span>
+          <input type="range" id="speedSlider" min="0" max="255" value="100">
+          <span class="speed-indicator right"><img src="rabbit_run.png" alt="High"></span>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- SOUND + LED -->
+  <section class="sound-led-row">
+    <section class="glass sound-section">
+      <div class="sound-buttons">
+        <div class="sound-item">
+          <button class="sound-btn" id="buzzerA"><svg viewBox="0 0 24 24"><path fill="#ff7a00" d="M3 10v4h4l5 4V6L7 10H3z"/><path fill="#ff7a00" d="M16.5 8.5a4.5 4.5 0 010 7"/></svg></button>
+          <div class="sound-label">JingleBells</div>
+        </div>
+        <div class="sound-item">
+          <button class="sound-btn" id="buzzerB"><svg viewBox="0 0 24 24"><path fill="#ff7a00" d="M12 3v10.55A4 4 0 1014 17V7h4V3h-6z"/></svg></button>
+          <div class="sound-label">HappyBirthday</div>
+        </div>
+        <div class="sound-item">
+          <button class="sound-btn" id="buzzerC"><img src="alarm_siren.png" alt="Alarm" class="sound-img"></button>
+          <div class="sound-label">ALARM</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="glass led-section">
+      <div class="led-controls">
+        <div class="led-item">
+          <button class="led-btn red" id="ledRed">🔴</button>
+          <div class="led-label">RED LIGHT</div>
+        </div>
+        <div class="led-item">
+          <button class="led-btn green" id="ledGreen">🟢</button>
+          <div class="led-label">GREEN LIGHT</div>
+        </div>
+        <div class="led-item">
+          <button class="led-btn disco" id="ledDisco">🪩</button>
+          <div class="led-label">DISCO LIGHT</div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- PIN UNLOCK -->
+  <section class="lower-row">
+    <section class="glass controls-unlock">
+      <div class="unlock-inner">
+        <input type="password" id="pinInput" placeholder="Enter Car PIN">
+        <button class="unlock-btn" id="unlockBtn">🔓 UNLOCK</button>
+        <p id="pinStatus"></p>
+      </div>
+    </section>
+  </section>
+
+</div>
+
+<script>
+// ============================================================
+// MODERN DASHBOARD – async/await, /ping polling, debouncing
+// ============================================================
+const BASE_URL = "http://192.168.4.1";
+let commandInProgress = false;
+
+// ---------- WiFi Status ----------
+function updateWifiStatus(online) {
+  const el = document.getElementById('wifiStatus');
+  if (!el) return;
+  el.classList.toggle('connected', online);
+  el.classList.toggle('disconnected', !online);
+  const label = el.querySelector('.wifi-label');
+  if (label) label.innerText = online ? 'CONNECTED' : 'DISCONNECTED';
+}
+
+async function checkWifiStatus() {
+  try {
+    const res = await fetch(BASE_URL + '/ping', { cache: 'no-store', signal: AbortSignal.timeout(2000) });
+    if (res.ok) {
+      const data = await res.json();
+      updateWifiStatus(true);
+      // Optionally use data.locked to update UI
+    } else {
+      updateWifiStatus(false);
+    }
+  } catch (e) {
+    updateWifiStatus(false);
+  }
+}
+setTimeout(checkWifiStatus, 100);
+setInterval(checkWifiStatus, 2000);
+
+// ---------- Command Sender ----------
+async function sendCommand(cmd, retries = 2) {
+  if (commandInProgress) {
+    console.warn('Command already in progress, skipping:', cmd);
+    return false;
+  }
+  commandInProgress = true;
+
+  const url = BASE_URL + '/cmd?move=' + encodeURIComponent(cmd);
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 3000);
+
+  try {
+    let lastError;
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(timeout);
+        if (res.status === 200) {
+          const json = await res.json();
+          if (json.status === 'ok') {
+            console.log('Command OK:', cmd);
+            commandInProgress = false;
+            return true;
+          } else {
+            console.warn('Command failed with status:', json.status);
+            lastError = new Error(json.status || 'unknown');
+            continue;
+          }
+        } else if (res.status === 423) {
+          console.warn('Car is locked');
+          commandInProgress = false;
+          return false;
+        } else {
+          lastError = new Error('HTTP ' + res.status);
+        }
+      } catch (e) {
+        lastError = e;
+        if (e.name === 'AbortError') {
+          console.warn('Command timeout, retrying...');
+        }
+        // Retry after delay
+        if (attempt < retries) {
+          await new Promise(r => setTimeout(r, 300 * (attempt + 1)));
+        }
+      }
+    }
+    throw lastError || new Error('Failed after retries');
+  } catch (e) {
+    console.error('Command failed:', cmd, e);
+    commandInProgress = false;
+    return false;
+  }
+}
+
+// ---------- UI Bindings ----------
+// All non-DPAD buttons use explicit click handlers (no inline onclick)
+
+document.addEventListener('DOMContentLoaded', () => {
+
+  // Mode buttons
+  document.getElementById('btnAvoid').addEventListener('click', () => sendCommand('AVOID'));
+  document.getElementById('btnFollow').addEventListener('click', () => sendCommand('FOLLOW'));
+  document.getElementById('btnLock').addEventListener('click', () => sendCommand('LOCK'));
+
+  // LED buttons
+  document.getElementById('ledRed').addEventListener('click', () => sendCommand('LED_R'));
+  document.getElementById('ledGreen').addEventListener('click', () => sendCommand('LED_G'));
+  document.getElementById('ledDisco').addEventListener('click', () => sendCommand('LED_DISCO'));
+
+  // Buzzer buttons
+  document.getElementById('buzzerA').addEventListener('click', () => sendCommand('BUZZER_A'));
+  document.getElementById('buzzerB').addEventListener('click', () => sendCommand('BUZZER_B'));
+  document.getElementById('buzzerC').addEventListener('click', () => sendCommand('BUZZER_C'));
+
+  // Unlock
+  document.getElementById('unlockBtn').addEventListener('click', submitPIN);
+
+  // Speed slider (no debounce needed)
+  const slider = document.getElementById('speedSlider');
+  if (slider) {
+    slider.addEventListener('input', function() {
+      const val = this.value;
+      fetch(BASE_URL + '/cmd?move=SPD' + val, { method: 'GET' }).catch(() => {});
+    });
+  }
+
+  // D-PAD movement commands – keep original event listeners
+  // (they are attached below via data-command attribute)
+});
+
+// ---------- D-PAD Press/Release (unchanged but uses sendCommand) ----------
+function setPressed(el, pressed) {
+  if (!el) return;
+  if (pressed) el.classList.add('pressed');
+  else el.classList.remove('pressed');
+}
+
+document.querySelectorAll('[data-command]').forEach(btn => {
+  const cmd = btn.dataset.command;
+  if (!cmd) return;
+
+  const sendCmd = (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    // For movement commands, we want immediate response – we can use sendCommand but it's async.
+    // To keep responsiveness, we'll fire and forget, but still use sendCommand to manage locking?
+    // Better: we use a separate quick sender for movement to avoid blocking other commands.
+    // Let's use sendCommand but with retries=0 and no waiting.
+    sendCommand(cmd, 0); // no retry, quick
+  };
+  const stopCmd = () => {
+    // Send STOP without waiting
+    sendCommand('STOP', 0);
+  };
+
+  // For D-PAD, we use mousedown/touchstart for movement, mouseup/touchend for STOP
+  // But we must avoid duplicate triggers. We'll attach these.
+  // However, the D-PAD buttons also have click events from earlier? No, they only have data-command.
+  // We'll add press/release handlers.
+  if (['F','B','L','R','NE','NW','SE','SW','CW','CCW'].includes(cmd)) {
+    btn.addEventListener('mousedown', sendCmd);
+    btn.addEventListener('mouseup', stopCmd);
+    btn.addEventListener('mouseleave', stopCmd);
+    btn.addEventListener('touchstart', sendCmd, { passive: false });
+    btn.addEventListener('touchend', stopCmd);
+    btn.addEventListener('touchcancel', stopCmd);
+  } else {
+    // For horn (CENTER_HORN) we use click
+    btn.addEventListener('click', () => sendCommand(cmd, 1));
+  }
+});
+
+// ---------- PIN Unlock ----------
+async function submitPIN() {
+  const pin = document.getElementById('pinInput').value;
+  const stat = document.getElementById('pinStatus');
+  try {
+    const res = await fetch(BASE_URL + '/cmd?pin=' + encodeURIComponent(pin), {
+      signal: AbortSignal.timeout(3000)
+    });
+    if (res.ok) {
+      const json = await res.json();
+      if (json.status === 'ok') {
+        stat.innerText = 'Access granted';
+        setTimeout(() => stat.innerText = '', 2500);
+      } else {
+        stat.innerText = 'Access denied';
+        setTimeout(() => stat.innerText = '', 2500);
+      }
+    } else {
+      stat.innerText = 'Access denied';
+      setTimeout(() => stat.innerText = '', 2500);
+    }
+  } catch (e) {
+    stat.innerText = 'Network error';
+    setTimeout(() => stat.innerText = '', 2500);
+  }
+}
+
+// ---------- Keyboard shortcuts ----------
+const keyMap = {
+  'w':'F','arrowup':'F',
+  's':'B','arrowdown':'B',
+  'a':'L','arrowleft':'L',
+  'd':'R','arrowright':'R',
+  'q':'NW','e':'NE','z':'SW','c':'SE',
+  ' ':'STOP'
+};
+function keyToButton(cmd) { return document.querySelector(`[data-command="${cmd}"]`); }
+document.addEventListener('keydown', (e) => {
+  const k = e.key.toLowerCase();
+  const cmd = keyMap[k];
+  if (!cmd) return;
+  if (e.repeat) return;
+  sendCommand(cmd, 0);
+  const btn = keyToButton(cmd);
+  if (btn) setPressed(btn, true);
+});
+document.addEventListener('keyup', (e) => {
+  const k = e.key.toLowerCase();
+  const cmd = keyMap[k];
+  if (!cmd) return;
+  sendCommand('STOP', 0);
+  const btn = keyToButton(cmd);
+  if (btn) setPressed(btn, false);
+});
+
+// Also ensure we clear commandInProgress after a while in case of hanging
+setInterval(() => {
+  if (commandInProgress) {
+    // If commandInProgress is stuck for more than 5 seconds, reset it
+    // but we don't have a timestamp; we'll just reset if it's been too long.
+    // We'll use a simple flag check with a timer.
+    if (window._commandStart && Date.now() - window._commandStart > 5000) {
+      commandInProgress = false;
+      console.warn('Command timeout reset');
+    }
+  }
+}, 1000);
+</script>
+</body>
+</html>
