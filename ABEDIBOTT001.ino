@@ -18,6 +18,7 @@
 #include <ESP32Servo.h>
 #include <freertos/semphr.h>
 #include <LittleFS.h>
+#include <DNSServer.h>   // <-- ADDED for DNS redirection
 
 // #define DEBUG  // Uncomment for serial debug
 
@@ -86,6 +87,7 @@ LiquidCrystal_I2C lcd(0x27, 16, 2);
 MFRC522 rfid(RFID_SS, RFID_RST);
 Servo scanServo;
 WebServer server(80);
+DNSServer dnsServer;          // <-- ADDED DNS server object
 byte masterUID[4] = {0xAD, 0xD9, 0x3D, 0x02};
 
 // ===== Prototypes =====
@@ -151,7 +153,14 @@ void setup() {
   SPI.begin(18, 35, 23, 5);
   rfid.PCD_Init();
 
-  WiFi.softAP("ABEDIBOTT", "12345678");
+  WiFi.softAP("ABEDIBOTT7", "12345678");
+  IPAddress IP = WiFi.softAPIP();
+  Serial.print("AP IP: "); Serial.println(IP);
+
+  // ---------- DNS server start ----------
+  dnsServer.start(53, "*", IP);   // respond to any domain with our IP
+  Serial.println("DNS server active: any domain name resolves to " + IP.toString());
+  // -------------------------------------
 
   // ===== Web Server =====
   server.on("/", []() {
@@ -252,6 +261,8 @@ void setup() {
 //  MAIN LOOP
 // ============================================================
 void loop() {
+  dnsServer.processNextRequest();   // <-- ADDED: handle DNS queries
+
   checkRFID();
 
   SystemState localState;
